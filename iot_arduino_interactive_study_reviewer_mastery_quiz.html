@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT & Arduino Mastery Studio — Interactive Study Reviewer & Quiz</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            arduino: {
+              teal: '#00979D',
+              dark: '#005C5F',
+              light: '#E6F5F5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .code-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .pin-hotspot {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .pin-hotspot:hover, .pin-hotspot.active {
+      transform: scale(1.22);
+      z-index: 20;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 18px 6px rgba(239, 68, 68, 0.85); }
+    }
+    .led-on {
+      background: radial-gradient(circle at 35% 35%, #fca5a5, #ef4444 60%, #991b1b);
+      animation: pulseGlow 1s infinite;
+    }
+    .led-off {
+      background: radial-gradient(circle at 35% 35%, #94a3b8, #475569 70%, #1e293b);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-600 flex items-center justify-center text-white font-extrabold shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            IoT & Arduino <span class="text-indigo-600">Mastery Studio</span>
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Complete 4-Module Interactive Reviewer & Self-Assessment</p>
+        </div>
+      </div>
+
+      <!-- Overall Mastery Progress Bar -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden md:flex flex-col items-end">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <span>Topics Understood:</span>
+            <span id="header-progress-text" class="text-indigo-600 font-bold">0 / 16</span>
+          </div>
+          <div class="w-40 h-2 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Take Mastery Quiz</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-100/80 border-t border-slate-200/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 py-2 min-w-max">
+        <button onclick="switchTab('lesson1')" id="tab-lesson1" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          <span>1. What Is IoT?</span>
+        </button>
+        <button onclick="switchTab('lesson2')" id="tab-lesson2" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span>2. Wireless Standards & CHIP</span>
+        </button>
+        <button onclick="switchTab('lesson3')" id="tab-lesson3" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+          <span>3. UWB, 5G & Wi-Fi 6/6E</span>
+        </button>
+        <button onclick="switchTab('lesson4')" id="tab-lesson4" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+          <span>4. Arduino & Prototyping</span>
+        </button>
+        <button onclick="switchTab('labs')" id="tab-labs" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span>⚡ Interactive Labs</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <span>🎯 Quiz & Topic Mastery</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Dynamic View Outlet -->
+    <div id="app-content"></div>
+  </main>
+
+  <!-- Toast / Message Box (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+      <span id="toast-icon" class="text-emerald-400 text-lg">✓</span>
+      <p id="toast-msg" class="text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Based on <strong>Internet of Things For Dummies (Qorvo 2nd Special Edition)</strong> & <strong>Arduino For Beginners</strong>.</p>
+      <div class="flex items-center gap-4">
+        <button onclick="resetAllProgress()" class="text-rose-600 hover:underline font-medium">Reset Study Progress</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const TOTAL_TOPICS = 16;
+    const defaultState = {
+      activeTab: 'lesson1',
+      understoodTopics: {}, // e.g., { 'l1-t1': true }
+      quizHistory: {},      // stores latest score per topic
+      // Interactive Lab states
+      selectedIoTDevice: 'smart_lock',
+      selectedPin: 8,
+      ledSimulatedOn: false,
+      blinkSpeedMs: 1000,
+      isBlinkingDemo: false,
+      buttonPressed: false,
+      selectedNeed: 'precise_location'
+    };
+
+    let state = { ...defaultState };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('iot_arduino_reviewer_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.understoodTopics = parsed.understoodTopics || {};
+          state.quizHistory = parsed.quizHistory || {};
+        }
+      } catch (e) {
+        console.warn('Could not load localStorage state', e);
+      }
+      updateProgressUI();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('iot_arduino_reviewer_v1', JSON.stringify({
+          understoodTopics: state.understoodTopics,
+          quizHistory: state.quizHistory
+        }));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+      updateProgressUI();
+    }
+
+    function toggleTopicUnderstood(topicId) {
+      state.understoodTopics[topicId] = !state.understoodTopics[topicId];
+      saveState();
+      renderCurrentTab();
+      if (state.understoodTopics[topicId]) {
+        showToast('Marked as Understood! Keep going!');
+      }
+    }
+
+    function resetAllProgress() {
+      state.understoodTopics = {};
+      state.quizHistory = {};
+      saveState();
+      renderCurrentTab();
+      showToast('All study progress has been reset.');
+    }
+
+    function updateProgressUI() {
+      const count = Object.values(state.understoodTopics).filter(Boolean).length;
+      const pct = Math.min(100, Math.round((count / TOTAL_TOPICS) * 100));
+      const textEl = document.getElementById('header-progress-text');
+      const barEl = document.getElementById('header-progress-bar');
+      if (textEl) textEl.textContent = `${count} / ${TOTAL_TOPICS}`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      // Clear blink interval if leaving labs
+      if (tabId !== 'labs' && window._blinkInterval) {
+        clearInterval(window._blinkInterval);
+        state.isBlinkingDemo = false;
+      }
+      updateTabStyles();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm', 'ring-1', 'ring-slate-200');
+        btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
+      });
+      const activeBtn = document.getElementById(`tab-${state.activeTab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
+        activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm', 'ring-1', 'ring-slate-200');
+      }
+    }
+
+    // Helper for Topic Header with "Mark Understood" button
+    function renderTopicWrapper(topicId, badgeText, title, plainEnglish, innerHTML) {
+      const isDone = !!state.understoodTopics[topicId];
+      return `
+        <section id="${topicId}" class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200'} shadow-sm overflow-hidden transition">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1.5">
+                ${badgeText}
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">${title}</h3>
+            </div>
+            <button onclick="toggleTopicUnderstood('${topicId}')"
+              class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${
+                isDone
+                  ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                  : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+              }">
+              <span>${isDone ? '✓ Understood' : '○ Mark as Understood'}</span>
+            </button>
+          </div>
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Plain English Key Insight Box -->
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-4 flex items-start gap-3">
+              <span class="text-amber-600 text-lg leading-none mt-0.5">💡</span>
+              <div class="text-sm text-amber-950">
+                <span class="font-bold">Simple Explanation: </span>${plainEnglish}
+              </div>
+            </div>
+            ${innerHTML}
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 2. LESSON 1 CONTENT: WHAT IS THE INTERNET OF THINGS?
+    // =========================================================================
+    function renderLesson1() {
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">Lesson 1 • Chapter 1</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">What Is the Internet of Things (IoT)?</h2>
+                <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                  Understand how the Internet evolved from connecting computers and people to connecting everyday physical objects that sense, communicate, and act automatically.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 text-xs space-y-1.5 min-w-[230px]">
+                <p class="font-bold text-white uppercase tracking-wider">🎯 Learning Targets</p>
+                <p class="text-indigo-100">• 4 stages of Internet evolution</p>
+                <p class="text-indigo-100">• Smart objects & minimal human input</p>
+                <p class="text-indigo-100">• Three basic IoT layers (Fig 1-1)</p>
+                <p class="text-indigo-100">• 5 useful IoT platform qualities</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic 1.1: Internet Evolution -->
+          ${renderTopicWrapper(
+            'l1-t1',
+            'Lesson 1.1 • Internet Evolution',
+            'From Connected People to Connected Objects (4 Stages)',
+            'The Internet didn’t get replaced by IoT—it grew bigger. First only big government computers talked to each other, then websites let people read info, then smartphones put the Internet in our pockets, and now everyday physical objects have joined the network.',
+            `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 relative">
+                  <div class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold flex items-center justify-center text-sm mb-3">1</div>
+                  <h4 class="font-bold text-slate-900 mb-1">Wired Internet</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">Early military and government computers connected together using physical wired links.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 relative">
+                  <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm mb-3">2</div>
+                  <h4 class="font-bold text-slate-900 mb-1">Web Publishing</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">The World Wide Web (WWW) made digital information widely accessible to people.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 relative">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm mb-3">3</div>
+                  <h4 class="font-bold text-slate-900 mb-1">Wireless Mobility</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">Wi-Fi, cellular networks, and smartphones made the Internet available nearly everywhere.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 relative">
+                  <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-sm mb-3">4</div>
+                  <h4 class="font-bold text-indigo-950 mb-1">Connected Things (IoT)</h4>
+                  <p class="text-xs text-indigo-900 leading-relaxed">Sensors, controllers, and everyday devices joined the network to share data.</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-indigo-500 font-bold text-white text-[11px]">KEY POINT</span>
+                <span>IoT <strong>did not replace</strong> the Internet; it <strong>expanded</strong> what can be connected.</span>
+              </div>
+            `
+          )}
+
+          <!-- Topic 1.2: IoT Definition & Data Flow -->
+          ${renderTopicWrapper(
+            'l1-t2',
+            'Lesson 1.2 • Definition & Flow',
+            'Smart Objects Communicating with Minimal Human Intervention',
+            'An IoT system works like a relay team: a Smart Object detects something, a Gateway passes the message to the Internet, the Platform thinks about the data, and an App lets you see it or trigger a physical action (like unlocking your front door from your phone).',
+            `
+              <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 text-sm text-indigo-950 font-medium">
+                "IoT consists of <strong>smart objects</strong> that connect to the Internet and communicate with each other with <strong>minimal or no human intervention</strong>."
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-stretch">
+                <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-indigo-600 uppercase">Step 1</span>
+                    <h4 class="font-bold text-slate-900 mt-1">Smart Object</h4>
+                    <p class="text-xs text-slate-600 mt-1">Sensor, controller, camera, smart lock, or appliance interacting with the physical world.</p>
+                  </div>
+                  <div class="mt-3 text-[11px] font-semibold text-slate-400">Collects / Acts →</div>
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-sky-600 uppercase">Step 2</span>
+                    <h4 class="font-bold text-slate-900 mt-1">Gateway</h4>
+                    <p class="text-xs text-slate-600 mt-1">Bridge that connects local devices to a local network or the wider Internet.</p>
+                  </div>
+                  <div class="mt-3 text-[11px] font-semibold text-slate-400">Transmits Data →</div>
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-teal-600 uppercase">Step 3</span>
+                    <h4 class="font-bold text-slate-900 mt-1">Platform</h4>
+                    <p class="text-xs text-slate-600 mt-1">Cloud brain that <strong>stores, secures, processes, and analyzes</strong> incoming data.</p>
+                  </div>
+                  <div class="mt-3 text-[11px] font-semibold text-slate-400">Sends Insights →</div>
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-emerald-600 uppercase">Step 4</span>
+                    <h4 class="font-bold text-slate-900 mt-1">Application</h4>
+                    <p class="text-xs text-slate-600 mt-1">Lets users monitor data and trigger physical actions (e.g., unlocking a smart door lock).</p>
+                  </div>
+                  <div class="mt-3 text-[11px] font-semibold text-emerald-600">✓ Physical Action</div>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 1.3: Three Basic IoT Layers (Figure 1-1) -->
+          ${renderTopicWrapper(
+            'l1-t3',
+            'Lesson 1.3 • Figure 1-1 Architecture',
+            'The Three Basic Layers of IoT',
+            'Every IoT system is organized into 3 layers: (1) Hardware on the ground that senses and connects, (2) The Cloud platform in the middle that crunches data safely, and (3) The Apps on your phone or tablet that you actually touch.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-2xl border-2 border-slate-300 bg-slate-100 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold mb-3">1. SENSE & CONNECT LAYER</div>
+                    <h4 class="font-bold text-slate-900 text-base mb-2">Edge Compute, Connectivity, Sensors & Actuators</h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                      Physical hardware at the edge (cars, cameras, thermostats, routers, shipping trackers). <strong>Sensors</strong> gather data; <strong>actuators</strong> perform physical movement; <strong>connectivity</strong> sends it out.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-200 text-xs font-semibold text-slate-600">↔ Bidirectional data flow with Cloud</div>
+                </div>
+
+                <div class="rounded-2xl border-2 border-sky-300 bg-sky-50 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-sky-900 text-white text-xs font-bold mb-3">2. PLATFORM LAYER</div>
+                    <h4 class="font-bold text-sky-950 text-base mb-2">Cloud IoT Platform</h4>
+                    <ul class="text-xs text-sky-900 space-y-1.5 mt-2">
+                      <li>• <strong>Storage:</strong> Keeps historical and real-time logs</li>
+                      <li>• <strong>Analytics:</strong> Finds patterns & anomalies</li>
+                      <li>• <strong>Processing:</strong> Turns raw signals into useful info</li>
+                      <li>• <strong>Security:</strong> Protects devices & user privacy</li>
+                    </ul>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-sky-200 text-xs font-semibold text-sky-800">↔ Connects hardware to user apps</div>
+                </div>
+
+                <div class="rounded-2xl border-2 border-blue-400 bg-blue-600 text-white p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-slate-950 text-white text-xs font-bold mb-3">3. END-USER LAYER</div>
+                    <h4 class="font-bold text-white text-base mb-2">Applications & Interfaces</h4>
+                    <p class="text-xs text-blue-100 leading-relaxed">
+                      Mobile apps, tablets, smart speakers, and dashboards that allow people to monitor live status and send control commands back to devices.
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-blue-500 text-xs font-semibold text-blue-100">👤 Human monitoring & control</div>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 1.4, 1.5, 1.6: Platform Qualities, Use Cases, Value Loop -->
+          ${renderTopicWrapper(
+            'l1-t4',
+            'Lessons 1.4 – 1.6 • Platforms, Applications & Value',
+            '5 Platform Qualities, Real-World Uses & Why IoT Grows',
+            'A smart platform isn’t just passive storage—it identifies every device uniquely, lets machines coordinate automatically, and turns physical measurements into fast, smart decisions.',
+            `
+              <div class="space-y-5">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">5 Qualities of a Useful IoT Platform (Lesson 1.4)</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="text-xs font-extrabold text-indigo-600">1. Adaptable</span>
+                      <p class="text-xs text-slate-600 mt-1">Acts based on user input, sensed info, or operating conditions.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="text-xs font-extrabold text-indigo-600">2. Uniquely Identifiable</span>
+                      <p class="text-xs text-slate-600 mt-1">Each device has its own ID so it can be queried, monitored & controlled remotely.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="text-xs font-extrabold text-indigo-600">3. Self-Configurable</span>
+                      <p class="text-xs text-slate-600 mt-1">Devices automatically coordinate with other IoT-enabled machines.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="text-xs font-extrabold text-indigo-600">4. Network Integrated</span>
+                      <p class="text-xs text-slate-600 mt-1">Nodes, gateways, and infrastructure communicate seamlessly together.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="text-xs font-extrabold text-indigo-600">5. Decision-Making</span>
+                      <p class="text-xs text-slate-600 mt-1">Systems analyze inputs and adapt to changing conditions automatically.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <!-- Where IoT is used -->
+                  <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                    <h4 class="text-sm font-bold text-slate-900 mb-2.5">Where IoT Is Used (Lesson 1.5)</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+                      <div class="p-2 rounded-lg bg-slate-50">📺 <strong>Home Electronics:</strong> TVs & entertainment</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🧺 <strong>Appliances:</strong> Washers, dryers, smart home</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🚗 <strong>Automotive:</strong> Components & driver UI</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🔒 <strong>Security Systems:</strong> Connected monitoring</div>
+                      <div class="p-2 rounded-lg bg-slate-50">⌚ <strong>Wearables:</strong> Smart watches & health trackers</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🏙️ <strong>Cities & Gov:</strong> Infrastructure & efficiency</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🛡️ <strong>Military:</strong> Surveillance robots & biometrics</div>
+                      <div class="p-2 rounded-lg bg-slate-50">🌾 <strong>Agri / Healthcare:</strong> Precision farming & remote health</div>
+                    </div>
+                  </div>
+
+                  <!-- Why IoT Adoption Grows -->
+                  <div class="p-4 rounded-xl border border-teal-200 bg-teal-50/60 flex flex-col justify-between">
+                    <div>
+                      <h4 class="text-sm font-bold text-teal-950 mb-1">Why IoT Adoption Grows (Lesson 1.6)</h4>
+                      <p class="text-xs text-teal-800 mb-3">IoT converts physical activity into <strong>data-driven decisions</strong>:</p>
+                      <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-2.5 rounded-xl bg-white border border-teal-100">
+                          <span class="font-bold text-teal-700">1. Measure</span>
+                          <p class="text-slate-600 mt-0.5">Sensors collect timely, high-quality info.</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-teal-100">
+                          <span class="font-bold text-teal-700">2. Monitor</span>
+                          <p class="text-slate-600 mt-0.5">Users track conditions remotely & continuously.</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-teal-100">
+                          <span class="font-bold text-teal-700">3. Decide</span>
+                          <p class="text-slate-600 mt-0.5">Platforms analyze data for faster decisions.</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-teal-100">
+                          <span class="font-bold text-teal-700">4. Act</span>
+                          <p class="text-slate-600 mt-0.5">Applications send instructions back to devices.</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="text-[11px] font-semibold text-teal-900 mt-3">Result: People, cities, and companies make better decisions faster.</p>
+                  </div>
+                </div>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. LESSON 2 CONTENT: WIRELESS STANDARDS & INTEROPERABILITY
+    // =========================================================================
+    function renderLesson2() {
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-sky-700 via-blue-600 to-indigo-600 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">Module 2 • Deck Lesson 3</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Wireless Standards & Interoperability</h2>
+                <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
+                  Explore why IoT uses so many wireless protocols based on range, battery life, and data speed—and how CHIP solves smart home compatibility headaches.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 text-xs space-y-1.5 min-w-[230px]">
+                <p class="font-bold text-white uppercase tracking-wider">🎯 Learning Targets</p>
+                <p class="text-sky-100">• Common IoT wireless standards</p>
+                <p class="text-sky-100">• Why fragmented standards confuse users</p>
+                <p class="text-sky-100">• Meaning of IoT interoperability</p>
+                <p class="text-sky-100">• How CHIP simplifies smart homes</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic 2.1: Fragmented Wireless Ecosystem (Figure 1-2) -->
+          ${renderTopicWrapper(
+            'l2-t1',
+            'Lesson 3.1 • Figure 1-2 Ecosystem',
+            'Why IoT Uses Many Wireless Standards (Range vs. Purpose)',
+            'No single wireless signal is perfect for everything. Streaming video needs high speed (like Wi-Fi), while a tiny door sensor needs to run on a coin battery for years (like Zigbee or BLE). Engineers pick standards based on Range, Data Rate, Power, and Application.',
+            `
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-900 text-white">
+                      <th class="p-3.5 font-bold">Category / Need</th>
+                      <th class="p-3.5 font-bold">Short Range (&lt; 10m / 30ft)<br/><span class="font-normal text-slate-300">Personal Appliances</span></th>
+                      <th class="p-3.5 font-bold">Local / Campus (&lt; 100m / 300ft)<br/><span class="font-normal text-slate-300">Indoor Networks</span></th>
+                      <th class="p-3.5 font-bold">Wide Area (Outdoor Km/Miles)<br/><span class="font-normal text-slate-300">Outdoor Networks</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-3.5 font-bold text-indigo-700 bg-indigo-50/40">
+                        Content Distribution<br/>
+                        <span class="font-normal text-slate-500">Focus on high data rates</span>
+                      </td>
+                      <td class="p-3.5">
+                        <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">Bluetooth</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">Wi-Fi</span>
+                        <span class="inline-block px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">Wi-Fi Direct</span>
+                        <span class="inline-block px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">IEEE 802.11ax</span>
+                        <span class="inline-block px-2 py-1 rounded bg-slate-100 text-slate-800 font-semibold">WiGig</span>
+                        <span class="inline-block px-2 py-1 rounded bg-violet-100 text-violet-800 font-semibold">UWB</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold">GSM</span>
+                        <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold">LTE</span>
+                        <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold">5G</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-bold text-teal-700 bg-teal-50/40">
+                        Sense & Control<br/>
+                        <span class="font-normal text-slate-500">Low energy / long battery life</span>
+                      </td>
+                      <td class="p-3.5">
+                        <span class="px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">Bluetooth Low Energy (BLE)</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">Zigbee</span>
+                        <span class="inline-block px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">Thread</span>
+                        <span class="inline-block px-2 py-1 rounded bg-slate-900 text-white font-semibold">CHIP</span>
+                        <span class="inline-block px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">.11ah HaLow</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">GPRS</span>
+                        <span class="inline-block px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">NB-IoT</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-bold text-amber-700 bg-amber-50/40">
+                        Proprietary Solutions<br/>
+                        <span class="font-normal text-slate-500">Vendor-specific protocols</span>
+                      </td>
+                      <td class="p-3.5">
+                        <span class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">ANT+</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">ULE Alliance</span>
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">EnOcean</span>
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Sub-GHz</span>
+                      </td>
+                      <td class="p-3.5 space-x-1 space-y-1">
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">LoRa</span>
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Sigfox</span>
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Ingenu</span>
+                        <span class="inline-block px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Weightless</span>
+                      </td>
+                    </tr>
+                    <tr class="bg-slate-50 text-slate-600">
+                      <td class="p-3.5 font-bold text-slate-800">Typical Examples</td>
+                      <td class="p-3.5">Smart watch, wristband, step counter, wireless keyboard/mouse</td>
+                      <td class="p-3.5">Smart home monitoring, security, lighting, energy management</td>
+                      <td class="p-3.5">Smart city, Industry 4.0, agriculture, automotive, logistics</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-rose-700 font-semibold bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                ⚠️ Main Issue: While having many standards is useful for product designers, a fragmented ecosystem is confusing and frustrating for everyday consumers!
+              </p>
+            `
+          )}
+
+          <!-- Topic 2.2: Interoperability -->
+          ${renderTopicWrapper(
+            'l2-t2',
+            'Lesson 3.2 • The Core Goal',
+            'Interoperability: Making Different Devices Work Together',
+            'Interoperability means you can buy a smart bulb from Brand A, a lock from Brand B, and a speaker from Brand C—and they talk to each other smoothly without needing 5 different hubs or apps.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-5 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <h4 class="font-bold text-emerald-900 text-sm mb-2">✅ What Users Want (True Interoperability)</h4>
+                  <ul class="text-xs text-emerald-900 space-y-2">
+                    <li>• Buy any wireless smart product with confidence</li>
+                    <li>• Add it to the home network effortlessly</li>
+                    <li>• Use it immediately with <strong>minimal setup</strong></li>
+                    <li>• Avoid compatibility worries now and in the future</li>
+                  </ul>
+                </div>
+                <div class="p-5 rounded-xl bg-rose-50 border border-rose-200">
+                  <h4 class="font-bold text-rose-900 text-sm mb-2">❌ What Often Happens Without It</h4>
+                  <ul class="text-xs text-rose-900 space-y-2">
+                    <li>• Different brands locked into isolated ecosystems</li>
+                    <li>• Need to buy multiple separate hardware hubs</li>
+                    <li>• Incompatible protocols (e.g., Zigbee vs. proprietary)</li>
+                    <li>• Complicated setup and frustrating feature restrictions</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-100 text-slate-800 text-xs">
+                <strong>Lesson Insight:</strong> Interoperability is not just a technical detail—it directly affects <em>buying, installing, and using</em> IoT devices.
+              </div>
+            `
+          )}
+
+          <!-- Topic 2.3: CHIP (Connected Home over IP) -->
+          ${renderTopicWrapper(
+            'l2-t3',
+            'Lesson 3.3 • Figure 1-3 Solution',
+            'How CHIP (Connected Home over IP) Simplifies Smart Homes',
+            'CHIP (now also known as Matter) acts like a universal translator for smart home devices. Instead of forcing Wi-Fi, Thread, Zigbee, and BLE devices to stay separate, CHIP creates one shared communication layer so they work plug-and-play.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                  <div class="text-xl mb-2">🧩</div>
+                  <h4 class="font-bold text-indigo-950 text-sm">1. Fewer Standards</h4>
+                  <p class="text-xs text-indigo-900 mt-1">Reduces market fragmentation and removes technical complexity for everyday consumers.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                  <div class="text-xl mb-2">🔗</div>
+                  <h4 class="font-bold text-indigo-950 text-sm">2. Convergence</h4>
+                  <p class="text-xs text-indigo-900 mt-1">Provides a common communication layer bringing <strong>Wi-Fi, Zigbee, Bluetooth, and BLE</strong> closer together so devices understand what others can do.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                  <div class="text-xl mb-2">🔓</div>
+                  <h4 class="font-bold text-indigo-950 text-sm">3. Less Vendor Lock-In</h4>
+                  <p class="text-xs text-indigo-900 mt-1">Users can freely mix and match their favorite smart home brands without being trapped in one brand's walled garden.</p>
+                </div>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. LESSON 3 CONTENT: UWB, 5G & WI-FI 6/6E
+    // =========================================================================
+    function renderLesson3() {
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-violet-700 via-purple-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">Module 3 • Deck Lesson 4</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Emerging Connectivity: UWB, 5G & Wi-Fi 6/6E</h2>
+                <p class="text-purple-100 text-sm sm:text-base leading-relaxed">
+                  Discover how next-generation wireless technologies deliver pinpoint centimeter-level indoor positioning, ultra-dense indoor speed, and massive outdoor coverage.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 text-xs space-y-1.5 min-w-[230px]">
+                <p class="font-bold text-white uppercase tracking-wider">🎯 Learning Targets</p>
+                <p class="text-purple-100">• UWB & micro-location accuracy</p>
+                <p class="text-purple-100">• Wi-Fi 6/6E vs. 5G roles</p>
+                <p class="text-purple-100">• Matching tech to range/speed/power</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic 3.1: Ultra-Wideband (UWB) -->
+          ${renderTopicWrapper(
+            'l3-t1',
+            'Lesson 4.1 • Micro-Location',
+            'Ultra-Wideband (UWB): Pinpoint Location & Secure Access',
+            'While Bluetooth can tell you your lost keys are somewhere in the living room, UWB measures exact radio travel time (Time-of-Flight) to tell you they are specifically under the left couch cushion—all while using very little battery.',
+            `
+              <div class="p-4 rounded-xl bg-violet-50 border border-violet-200 text-xs sm:text-sm text-violet-950">
+                <strong>Definition:</strong> UWB is a radio technology that measures <strong>signal time-of-flight (ToF)</strong> to estimate distance and location accurately while using very little power and offering strong security.
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                  <span class="text-lg">🔑</span>
+                  <h4 class="font-bold text-slate-900 text-sm mt-1">Asset Finding</h4>
+                  <p class="text-xs text-slate-600 mt-1">Locate keys, tools, and equipment with centimeter precision (e.g., under a couch cushion).</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                  <span class="text-lg">🚗</span>
+                  <h4 class="font-bold text-slate-900 text-sm mt-1">Hands-Free Access</h4>
+                  <p class="text-xs text-slate-600 mt-1">Smart cars and secure buildings automatically unlock only when your authorized phone approaches.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                  <span class="text-lg">💳</span>
+                  <h4 class="font-bold text-slate-900 text-sm mt-1">Secure Transactions</h4>
+                  <p class="text-xs text-slate-600 mt-1">Contactless payments and physical authentication protected against relay attacks.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                  <span class="text-lg">🏭</span>
+                  <h4 class="font-bold text-slate-900 text-sm mt-1">Industry 4.0</h4>
+                  <p class="text-xs text-slate-600 mt-1">Real-time factory asset tracking, robot navigation, and workflow automation.</p>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 3.2: Wi-Fi 6/6E vs 5G -->
+          ${renderTopicWrapper(
+            'l3-t2',
+            'Lesson 4.2 • Complementary Giants',
+            'Wi-Fi 6/6E vs. 5G: Indoor Density vs. Wide-Area Mobility',
+            'Wi-Fi 6/6E and 5G are not enemies—they complement each other. Use Wi-Fi 6/6E inside homes and buildings packed with devices; use 5G outdoors and on the move across cities and highways.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-blue-950 text-base">📶 Wi-Fi 6 / 6E</h4>
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">Indoor & Local</span>
+                  </div>
+                  <p class="text-xs text-blue-900 leading-relaxed">
+                    Best for indoor and small-scale networks with dense local connectivity: smart thermostats, HD security cameras, and dozens of home devices.
+                  </p>
+                  <div class="bg-white rounded-xl p-3 border border-blue-100 text-xs space-y-1 text-slate-700">
+                    <p>• <strong>Higher data rates</strong> & lower latency</p>
+                    <p>• <strong>More capacity</strong> for many simultaneous devices</p>
+                    <p>• <strong>6 GHz band expansion</strong> (Wi-Fi 6E) & improved security</p>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border-2 border-purple-200 bg-purple-50/50 p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-purple-950 text-base">📡 5G Cellular</h4>
+                    <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-bold">Outdoor & Mobile</span>
+                  </div>
+                  <p class="text-xs text-purple-900 leading-relaxed">
+                    Best for wide-area and mobile coverage where devices need long-range or outdoor connectivity across miles.
+                  </p>
+                  <div class="bg-white rounded-xl p-3 border border-purple-100 text-xs space-y-1 text-slate-700">
+                    <p>• <strong>mMTC:</strong> Massive machine-type communications (millions of sensors)</p>
+                    <p>• <strong>URLLC:</strong> Ultra-reliable low-latency applications (autonomous vehicles, remote surgery)</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm text-center font-medium">
+                Key Takeaway: <strong>Wi-Fi 6/6E</strong> handles local indoor density; <strong>5G</strong> extends mobility and wider outdoor coverage.
+              </div>
+            `
+          )}
+
+          <!-- Topic 3.3: Choosing the Right Connectivity Option -->
+          ${renderTopicWrapper(
+            'l3-t3',
+            'Lesson 4.3 & Activity • Decision Matrix',
+            'How Engineers Choose the Best Connectivity Standard',
+            'Every IoT design question boils down to matching the job to the right radio: short vs. long distance, tiny battery vs. wall power, and trickle of sensor numbers vs. live HD video.',
+            `
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                      <th class="p-3 font-bold">Application Need</th>
+                      <th class="p-3 font-bold">Best Clue / Use Case</th>
+                      <th class="p-3 font-bold">Best Technology</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Short range, low power</td>
+                      <td class="p-3 text-slate-600">Personal wearables or small close-range sensors</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 font-bold">Bluetooth / BLE</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Precise micro-location</td>
+                      <td class="p-3 text-slate-600">Case A: Key tracker finding lost keys accurately; hands-free car access</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-800 font-bold">UWB</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Local home/building high data</td>
+                      <td class="p-3 text-slate-600">Case B: Smart camera streaming HD video inside a house</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold">Wi-Fi / Wi-Fi 6/6E</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Low-power mesh home control</td>
+                      <td class="p-3 text-slate-600">Case D: Smart bulbs, thermostats & indoor sensors</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold">Zigbee / Thread / CHIP</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Wide-area outdoor coverage</td>
+                      <td class="p-3 text-slate-600">Case C: Farm sensor sending small data across wide fields; mobile fleet</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold">5G / NB-IoT / LoRa</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. LESSON 4 CONTENT: ARDUINO FUNDAMENTALS & PROTOTYPING
+    // =========================================================================
+    function renderLesson4() {
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-700 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">Module 4 • Hardware & Coding</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Arduino Fundamentals & Prototyping</h2>
+                <p class="text-teal-100 text-sm sm:text-base leading-relaxed">
+                  Master the Arduino Uno board layout, solderless breadboards, sensors & shields, the Arduino IDE, and hands-on Blink & Pushbutton circuits.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 text-xs space-y-1.5 min-w-[230px]">
+                <p class="font-bold text-white uppercase tracking-wider">🎯 Learning Targets</p>
+                <p class="text-teal-100">• Arduino history & board varieties</p>
+                <p class="text-teal-100">• All 15 Arduino Uno parts & pins</p>
+                <p class="text-teal-100">• Breadboard rails, shields & sensors</p>
+                <p class="text-teal-100">• IDE workflow, setup() & loop()</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic 4.1: What is Arduino & Board Types -->
+          ${renderTopicWrapper(
+            'l4-t1',
+            'Lesson 4.1 • Introduction & Boards',
+            'What Is Arduino & Choosing the Right Board',
+            'Arduino is like a tiny, affordable, programmable robot brain. You connect sensors (inputs) and LEDs or motors (outputs) to it, upload instructions from your computer, and it interacts with the physical world.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
+                  <h4 class="font-bold text-teal-950">📜 Origin & Open-Source License</h4>
+                  <ul class="text-xs text-teal-900 space-y-1.5">
+                    <li>• Introduced in <strong>2005 in Italy</strong> by <strong>Massimo Banzi</strong> so non-engineers could build low-cost interactive hardware.</li>
+                    <li>• Released under a <strong>Creative Commons</strong> open-source license—anyone can build compatible clones (e.g., SparkFun, Adafruit).</li>
+                    <li>• <strong>Rule of thumb:</strong> Only official boards have <em>"Arduino"</em> in their name.</li>
+                  </ul>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <h4 class="font-bold text-slate-900">🎛️ Popular Board Varieties</h4>
+                  <ul class="text-xs text-slate-700 space-y-1.5">
+                    <li>• <strong>Arduino Uno:</strong> Most popular & widely documented board—best choice for beginners.</li>
+                    <li>• <strong>LilyPad Arduino:</strong> Circular purple board designed to be sewn into <strong>e-textiles & wearable projects</strong>.</li>
+                    <li>• <strong>Arduino Pro Mini:</strong> Very small footprint for compact projects.</li>
+                    <li>• <strong>Arduino Due:</strong> Higher-power board with expanded I/O pins.</li>
+                  </ul>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 4.2: Arduino Uno 15 Components & Power -->
+          ${renderTopicWrapper(
+            'l4-t2',
+            'Lesson 4.2 • Hardware Anatomy',
+            'Complete 15-Part Arduino Uno Breakdown & Power Supplies',
+            'Every pin and button on the Arduino Uno has a specific job: Digital pins handle ON/OFF (HIGH/LOW), PWM (~) pins simulate fading/dimming, Analog pins read smooth sensor dials, and the ATmega chip stores your program.',
+            `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-teal-900 text-white p-3.5 rounded-xl text-xs">
+                <span>💡 Want to click directly on an interactive Arduino Uno board diagram?</span>
+                <button onclick="switchTab('labs')" class="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold transition">
+                  Open Interactive Uno Pinout Lab →
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>1. Reset Button:</strong> Restarts the code currently loaded on the board.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>2. AREF Pin:</strong> "Analog Reference" — sets an external reference voltage.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>3. Ground (GND) Pin:</strong> Negative/0V return path (all GND pins work identically).</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>4. Digital I/O (Pins 0–13):</strong> Used for digital input (reading HIGH/LOW) or output.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>5. PWM Pins (~):</strong> Pins marked with tilde (~3, ~5, ~6, ~9, ~10, ~11) simulate analog output.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>6. USB Connection:</strong> Powers the board and uploads sketches from your computer.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>7. TX / RX LEDs:</strong> Transmit and Receive LEDs that flash rapidly during serial communication/upload.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>8. ATmega Microcontroller:</strong> The "brains" of the board where your program is stored.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>9. Power LED Indicator:</strong> Lights up whenever the Arduino is plugged into a power source.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>10. Voltage Regulator:</strong> Controls and stabilizes the voltage entering the Arduino board.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>11. DC Power Barrel Jack:</strong> Connects an external power supply (like a 9V battery pack or AC adapter).</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>12. 3.3V Pin:</strong> Supplies 3.3 volts of power to external components.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>13. 5V Pin:</strong> Supplies 5 volts of power to your breadboard & projects.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>14. Ground Pins (Power Header):</strong> Additional 0V GND pins next to 5V and Vin.</div>
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong>15. Analog In Pins (A0–A5):</strong> Reads signals from analog sensors and converts them to digital values (ADC).</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                <strong>3 Ways to Power an Arduino Uno:</strong> (1) USB cable connected to a computer, (2) 9V battery pack for mobile projects, or (3) 9V AC/DC wall power supply via the barrel jack.
+              </div>
+            `
+          )}
+
+          <!-- Topic 4.3: Breadboard, Shields, Sensors & Tools -->
+          ${renderTopicWrapper(
+            'l4-t3',
+            'Lesson 4.3 • Prototyping Ecosystem',
+            'Solderless Breadboards, Shields, Sensors & Maker Tools',
+            'A solderless breadboard lets you build and test circuits temporarily without melting solder. Remember the golden rule: the outer + and - power rails connect HORIZONTALLY, while the middle component rows connect VERTICALLY.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                  <h4 class="font-bold text-slate-900 text-sm">🔌 Solderless Breadboard Rules</h4>
+                  <ul class="text-slate-700 space-y-1.5">
+                    <li>• Contains metal clips inside plastic tie-points so you can prototype without permanent soldering.</li>
+                    <li>• <strong>Top & Bottom Power Rails (+ / -):</strong> Connect <strong>horizontally</strong> along the red and blue lines.</li>
+                    <li>• <strong>Inner Terminal Strips (a–e and f–j):</strong> Connect <strong>vertically</strong> in columns (separated by the center ravine).</li>
+                    <li>• <strong>Important:</strong> A breadboard has <em>no power of its own</em>—you must bring 5V and GND from the Arduino using <strong>jumper wires</strong>.</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                  <h4 class="font-bold text-slate-900 text-sm">🛡️ Arduino Shields (Plug-on Expansion)</h4>
+                  <p class="text-slate-600">Stack directly on top of the Arduino headers to add specialized capabilities:</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">WiFi Shield</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">LCD Shield</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">GPS Logger Shield</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">MP3 Music Maker</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">Ethernet Shield</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">Motor/Stepper/Servo</span>
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                  <h4 class="font-bold text-slate-900 text-sm">📡 Common Arduino Sensors</h4>
+                  <p class="text-slate-700 leading-relaxed">
+                    Distance Ranging • PIR Motion • Light • Degree of Flex • Pressure • Proximity • Acceleration • Sound Detecting • RGB & Gesture • Humidity & Temperature (e.g., DHT22).
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                  <h4 class="font-bold text-slate-900 text-sm">🧰 Essential Maker Tools</h4>
+                  <p class="text-slate-700 leading-relaxed">
+                    Needle-nose Pliers • Wire Strippers • Precision Screwdriver Set • Flush Cutters • Fine Tip Straight Tweezers • Digital Multimeter • Soldering Iron • Panavise Jr • Solder Sucker.
+                  </p>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 4.4: Arduino IDE & Sketch Structure -->
+          ${renderTopicWrapper(
+            'l4-t4',
+            'Lesson 4.4 • Programming in the IDE',
+            'Arduino IDE Interface & Sketch Structure (setup & loop)',
+            'An Arduino program is called a "Sketch", and the board can only hold ONE sketch at a time. Every sketch has two mandatory functions: void setup() runs once when powered on, and void loop() repeats forever.',
+            `
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
+                  <h4 class="font-bold text-slate-900 text-sm">🖥️ Key Arduino IDE Controls (12 Parts)</h4>
+                  <ul class="text-slate-700 space-y-1.5">
+                    <li>• <strong>Verify Button (✓ Checkmark):</strong> Compiles your code and checks for syntax/spelling errors.</li>
+                    <li>• <strong>Upload Button (→ Right Arrow):</strong> Sends compiled code to the connected board (TX/RX LEDs blink rapidly).</li>
+                    <li>• <strong>Serial Monitor (Magnifying Glass):</strong> Displays live serial data sent back from the Arduino.</li>
+                    <li>• <strong>Message Area & Text Console:</strong> Shows status ("Done Compiling", "Done Saving"), error details, and compiled program size.</li>
+                    <li>• <strong>Board & Port Setup:</strong> Always verify <code class="bg-slate-100 px-1 rounded">Tools &gt; Board &gt; Arduino Uno</code> and <code class="bg-slate-100 px-1 rounded">Tools &gt; Port &gt; COMx</code>.</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-teal-400 font-bold">Anatomy of an Arduino Sketch</span>
+                    <span class="text-[11px] text-slate-400">1 sketch at a time</span>
+                  </div>
+                  <pre class="code-font text-[11px] leading-relaxed overflow-x-auto text-emerald-300 bg-slate-950 p-3 rounded-lg border border-slate-800">void setup() {
+  // Runs ONCE when board powers on or resets
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  // Repeats OVER AND OVER forever
+  digitalWrite(13, HIGH); // Turn LED ON
+  delay(1000);            // Wait 1000 ms (1 sec)
+  digitalWrite(13, LOW);  // Turn LED OFF
+  delay(1000);            // Wait 1000 ms (1 sec)
+}</pre>
+                  <p class="text-[11px] text-slate-300">
+                    ⏱️ <strong>Time Note:</strong> Arduino measures time in <strong>milliseconds</strong> (<code class="text-amber-300">1000 ms = 1 second</code>). Changing <code class="text-amber-300">delay(1000)</code> to <code class="text-amber-300">delay(200)</code> makes the LED blink 5x faster!
+                  </p>
+                </div>
+              </div>
+            `
+          )}
+
+          <!-- Topic 4.5: Beginner Projects & Troubleshooting -->
+          ${renderTopicWrapper(
+            'l4-t5',
+            'Lesson 4.5 • Projects & Debugging',
+            'Project 1 (Blink), Project 2 (Button Switch) & 5 Troubleshooting Checks',
+            'LEDs only let electricity flow one way: connect the LONG leg (+) to power/pin and the SHORT leg (-) to Ground (GND) through a 220 Ohm resistor so the LED doesn’t burn out.',
+            `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+                  <h4 class="font-bold text-emerald-950 text-sm">💡 Project 1: Blink an LED</h4>
+                  <ul class="text-emerald-900 space-y-1">
+                    <li>• <strong>Path:</strong> <code class="bg-white px-1.5 py-0.5 rounded">File &gt; Examples &gt; 01.Basics &gt; Blink</code></li>
+                    <li>• <strong>Hardware:</strong> Arduino Uno, breadboard, jumper wires, 5mm LED, <strong>220 Ohm resistor</strong>.</li>
+                    <li>• <strong>Wiring:</strong> Pin 13 → LED <strong>LONG leg (+)</strong>; LED <strong>SHORT leg (-)</strong> → 220Ω resistor → GND.</li>
+                    <li>• Note: <code class="font-mono">LED_BUILTIN</code> maps to Digital Pin 13 on the Uno.</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-xl border border-sky-200 bg-sky-50/50 space-y-2">
+                  <h4 class="font-bold text-sky-950 text-sm">🔘 Project 2: LED w/ Pushbutton Switch</h4>
+                  <ul class="text-sky-900 space-y-1">
+                    <li>• <strong>Path:</strong> <code class="bg-white px-1.5 py-0.5 rounded">File &gt; Examples &gt; 02.Digital &gt; Button</code></li>
+                    <li>• <strong>Switch Behavior:</strong> Completes the circuit when pushed (<code class="font-mono">HIGH</code>); breaks the circuit when released (<code class="font-mono">LOW</code>).</li>
+                    <li>• <strong>Hardware:</strong> Pushbutton on Pin 2 with a <strong>10k Ohm resistor</strong> (pull-down to GND), plus LED on Pin 13 with a <strong>220 Ohm resistor</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs">
+                <h4 class="font-bold text-rose-950 mb-2">🛠️ 5 Official Troubleshooting Steps When a Circuit Doesn't Work</h4>
+                <ol class="list-decimal list-inside text-rose-900 space-y-1">
+                  <li><strong>Verify LED works:</strong> Test it with a 3V coin cell battery (LONG leg to +, SHORT leg to -).</li>
+                  <li><strong>Verify LED polarity:</strong> Confirm LONG leg goes to positive (+) and SHORT leg goes to negative (-/GND).</li>
+                  <li><strong>Check Board in IDE:</strong> Go to <code class="bg-white px-1 rounded">Tools &gt; Board</code> and select <strong>Arduino Uno</strong>.</li>
+                  <li><strong>Check Port in IDE:</strong> Go to <code class="bg-white px-1 rounded">Tools &gt; Port</code> and select the COM port labeled <strong>Arduino</strong>.</li>
+                  <li><strong>Verify Connections:</strong> Make sure all jumper wires and component legs are pushed firmly into the breadboard and Arduino headers.</li>
+                </ol>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE CONCEPT LABS
+    // =========================================================================
+    const UNO_PINS = [
+      { id: 1, name: 'Reset Button', x: 14, y: 16, desc: 'Restarts any code that is currently loaded onto the Arduino board.' },
+      { id: 2, name: 'AREF Pin', x: 35, y: 14, desc: 'Stands for "Analog Reference" — used to set an external reference voltage for analog inputs.' },
+      { id: 3, name: 'GND Pin (Digital)', x: 40, y: 14, desc: 'Ground pin (0V). There are multiple GND pins on the Arduino and they all work the same.' },
+      { id: 4, name: 'Digital I/O Pins (0–13)', x: 56, y: 14, desc: 'Pins 0 through 13 can be configured as either digital INPUT or digital OUTPUT.' },
+      { id: 5, name: 'PWM Pins (~)', x: 74, y: 14, desc: 'Digital pins marked with a tilde (~3, ~5, ~6, ~9, ~10, ~11) can simulate analog output via Pulse Width Modulation.' },
+      { id: 6, name: 'USB Type-B Port', x: 10, y: 36, desc: 'Connects to your computer to power the Arduino and upload sketches.' },
+      { id: 7, name: 'TX / RX Indicator LEDs', x: 42, y: 38, desc: 'Transmit (TX) and Receive (RX) LEDs flash rapidly when serial data is moving between computer and board.' },
+      { id: 8, name: 'ATmega Microcontroller', x: 65, y: 66, desc: 'The main black IC chip — the "brains" of the Arduino where your uploaded sketch is stored and executed.' },
+      { id: 9, name: 'Power LED Indicator (ON)', x: 82, y: 38, desc: 'Lights up green/amber anytime the Arduino is plugged into a working power source.' },
+      { id: 10, name: 'Voltage Regulator', x: 18, y: 62, desc: 'Controls and regulates the amount of voltage entering the Arduino board to protect components.' },
+      { id: 11, name: 'DC Power Barrel Jack', x: 11, y: 80, desc: 'Used for powering your Arduino externally with a 9V battery pack or 9V AC power supply.' },
+      { id: 12, name: '3.3V Power Pin', x: 45, y: 86, desc: 'Supplies 3.3 volts of regulated power to low-voltage sensors and modules.' },
+      { id: 13, name: '5V Power Pin', x: 51, y: 86, desc: 'Supplies 5 volts of regulated power to your breadboard and external circuits.' },
+      { id: 14, name: 'GND Pins (Power)', x: 58, y: 86, desc: 'Ground (0V) pins on the power header — identical to the top GND pin.' },
+      { id: 15, name: 'Analog In Pins (A0–A5)', x: 76, y: 86, desc: 'Reads continuous signals from analog sensors and converts them into digital values.' }
+    ];
+
+    const IOT_DEVICE_SCENARIOS = {
+      smart_lock: {
+        title: 'Smart Door Lock',
+        sense: 'Detects lock bolt status (locked/unlocked) & keypad/NFC access attempt.',
+        connect: 'Sends encrypted status via Wi-Fi / BLE / Thread gateway to the Cloud.',
+        platform: 'Verifies user permissions, logs access timestamp, and processes remote commands.',
+        app: 'Homeowner views lock status on phone app and taps "Unlock" to trigger the physical deadbolt motor.'
+      },
+      smart_watch: {
+        title: 'Smart Watch / Fitness Tracker',
+        sense: 'Optical heart-rate sensor & accelerometer measure pulse and steps.',
+        connect: 'Transmits low-power data via Bluetooth Low Energy (BLE) to smartphone gateway.',
+        platform: 'Cloud health platform stores workouts, analyzes heart trends, and detects abnormal spikes.',
+        app: 'Health dashboard displays daily charts and sends an alert notification to the wearer.'
+      },
+      farm_sensor: {
+        title: 'Precision Agriculture Soil Sensor',
+        sense: 'Measures soil moisture, temperature, and humidity across a wide crop field.',
+        connect: 'Sends small data packets over long-range LoRa / NB-IoT / 5G wide-area network.',
+        platform: 'Agri-cloud analyzes moisture thresholds against weather forecasts to decide irrigation needs.',
+        app: 'Farm manager dashboard monitors zones and triggers automated water valves.'
+      }
+    };
+
+    const CONNECTIVITY_ADVISOR = {
+      precise_location: {
+        tech: 'Ultra-Wideband (UWB)',
+        badge: 'Micro-Location Champion',
+        why: 'Measures signal Time-of-Flight (ToF) for centimeter-level precision (e.g., finding keys under a couch cushion or hands-free car unlock) with low power and high security.'
+      },
+      indoor_video: {
+        tech: 'Wi-Fi 6 / 6E',
+        badge: 'High-Density Indoor Speed',
+        why: 'Delivers high data rates, low latency, 6 GHz spectrum expansion, and high capacity for streaming security cameras and dense indoor smart home devices.'
+      },
+      wide_outdoor: {
+        tech: '5G / NB-IoT / LoRa',
+        badge: 'Wide-Area & Mobile Coverage',
+        why: 'Covers kilometers/miles outdoors. Choose 5G for high-speed mobile/URLLC or NB-IoT/LoRa for low-power remote farm and smart-city sensors.'
+      },
+      smart_bulb: {
+        tech: 'Zigbee / Thread / CHIP',
+        badge: 'Low-Power Smart Home Mesh',
+        why: 'Ideal for smart bulbs, switches, and thermostats needing low power, mesh reliability, and plug-and-play interoperability via CHIP.'
+      },
+      wearable: {
+        tech: 'Bluetooth Low Energy (BLE)',
+        badge: 'Short-Range (<10m) Ultra-Low Power',
+        why: 'Designed for personal appliances like smartwatches and step counters that need long battery life within 10 meters.'
+      }
+    };
+
+    function selectPin(pinId) {
+      state.selectedPin = pinId;
+      renderCurrentTab();
+    }
+
+    function selectIoTScenario(key) {
+      state.selectedIoTDevice = key;
+      renderCurrentTab();
+    }
+
+    function selectNeed(key) {
+      state.selectedNeed = key;
+      renderCurrentTab();
+    }
+
+    function toggleBlinkDemo() {
+      state.isBlinkingDemo = !state.isBlinkingDemo;
+      if (window._blinkInterval) clearInterval(window._blinkInterval);
+      if (state.isBlinkingDemo) {
+        window._blinkInterval = setInterval(() => {
+          state.ledSimulatedOn = !state.ledSimulatedOn;
+          const ledEl = document.getElementById('sim-led-bulb');
+          if (ledEl) {
+            ledEl.className = `w-12 h-12 rounded-full mx-auto transition-all duration-150 ${state.ledSimulatedOn ? 'led-on' : 'led-off'}`;
+          }
+        }, state.blinkSpeedMs);
+      } else {
+        state.ledSimulatedOn = false;
+      }
+      renderCurrentTab();
+    }
+
+    function setBlinkSpeed(ms) {
+      state.blinkSpeedMs = ms;
+      if (state.isBlinkingDemo) {
+        clearInterval(window._blinkInterval);
+        window._blinkInterval = setInterval(() => {
+          state.ledSimulatedOn = !state.ledSimulatedOn;
+          const ledEl = document.getElementById('sim-led-bulb');
+          if (ledEl) {
+            ledEl.className = `w-12 h-12 rounded-full mx-auto transition-all duration-150 ${state.ledSimulatedOn ? 'led-on' : 'led-off'}`;
+          }
+        }, state.blinkSpeedMs);
+      }
+      renderCurrentTab();
+    }
+
+    function pressSimButton(pressed) {
+      if (state.isBlinkingDemo) {
+        clearInterval(window._blinkInterval);
+        state.isBlinkingDemo = false;
+      }
+      state.buttonPressed = pressed;
+      state.ledSimulatedOn = pressed;
+      renderCurrentTab();
+    }
+
+    function renderLabs() {
+      const activePinObj = UNO_PINS.find(p => p.id === state.selectedPin) || UNO_PINS[0];
+      const dev = IOT_DEVICE_SCENARIOS[state.selectedIoTDevice];
+      const advice = CONNECTIVITY_ADVISOR[state.selectedNeed];
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-md">
+            <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold uppercase">Hands-On Visual Simulators</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Interactive Concept Labs</h2>
+            <p class="text-slate-300 text-sm mt-1">Click pins on the Arduino Uno, trace IoT layers, choose wireless standards, and test Blink/Button sketches live.</p>
+          </div>
+
+          <!-- LAB 1: Interactive Arduino Uno Pinout Explorer -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">1. Interactive Arduino Uno 15-Part Explorer</h3>
+                <p class="text-xs text-slate-500">Tap any numbered marker (1–15) on the board diagram to inspect its exact function.</p>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Selected: #${activePinObj.id}</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Stylized Interactive SVG Arduino Uno Board -->
+              <div class="lg:col-span-7 relative w-full aspect-[16/11] bg-slate-900 rounded-2xl p-3 overflow-hidden select-none shadow-inner">
+                <svg viewBox="0 0 400 275" class="w-full h-full">
+                  <!-- PCB Board -->
+                  <rect x="35" y="18" width="340" height="238" rx="14" fill="#00878F" stroke="#005C5F" stroke-width="3" />
+                  <!-- USB Port -->
+                  <rect x="12" y="65" width="48" height="58" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+                  <!-- Barrel Jack -->
+                  <rect x="14" y="190" width="52" height="44" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+                  <!-- Reset Button -->
+                  <rect x="46" y="28" width="24" height="24" rx="4" fill="#e2e8f0" />
+                  <circle cx="58" cy="40" r="7" fill="#ef4444" />
+                  <!-- Top Digital Header -->
+                  <rect x="125" y="24" width="225" height="20" rx="3" fill="#1e293b" />
+                  <text x="235" y="55" fill="#ffffff" font-size="9" font-family="monospace" text-anchor="middle">DIGITAL (PWM ~)</text>
+                  <!-- Bottom Power & Analog Headers -->
+                  <rect x="160" y="228" width="95" height="20" rx="3" fill="#1e293b" />
+                  <text x="207" y="222" fill="#ffffff" font-size="8" font-family="monospace" text-anchor="middle">POWER</text>
+                  <rect x="270" y="228" width="80" height="20" rx="3" fill="#1e293b" />
+                  <text x="310" y="222" fill="#ffffff" font-size="8" font-family="monospace" text-anchor="middle">ANALOG IN</text>
+                  <!-- ATmega328P Chip -->
+                  <rect x="175" y="155" width="165" height="42" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                  <text x="257" y="180" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">ATMEGA328P MCU</text>
+                  <!-- Voltage Regulator -->
+                  <rect x="65" y="155" width="22" height="26" rx="2" fill="#1e293b" />
+                  <!-- Branding -->
+                  <text x="245" y="108" fill="#ffffff" font-size="20" font-weight="bold" font-family="sans-serif" text-anchor="middle">ARDUINO UNO</text>
+                  <!-- TX/RX & ON LEDs -->
+                  <rect x="162" y="95" width="8" height="5" fill="#f59e0b" />
+                  <rect x="162" y="106" width="8" height="5" fill="#f59e0b" />
+                  <rect x="325" y="98" width="9" height="6" fill="#22c55e" />
+                </svg>
+
+                <!-- Clickable Numbered Hotspots -->
+                ${UNO_PINS.map(p => `
+                  <button onclick="selectPin(${p.id})"
+                    style="left: ${p.x}%; top: ${p.y}%;"
+                    class="pin-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[11px] font-extrabold flex items-center justify-center shadow-md border-2 ${
+                      p.id === state.selectedPin
+                        ? 'active bg-amber-400 text-slate-950 border-white ring-4 ring-amber-400/40'
+                        : 'bg-rose-600 text-white border-white hover:bg-rose-500'
+                    }">
+                    ${p.id}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Selected Pin Details + Quick Selector -->
+              <div class="lg:col-span-5 space-y-4">
+                <div class="p-5 rounded-2xl bg-teal-50 border-2 border-teal-200">
+                  <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-full bg-teal-700 text-white font-extrabold flex items-center justify-center text-sm">${activePinObj.id}</span>
+                    <h4 class="font-extrabold text-teal-950 text-base">${activePinObj.name}</h4>
+                  </div>
+                  <p class="text-sm text-teal-900 leading-relaxed">${activePinObj.desc}</p>
+                </div>
+
+                <div>
+                  <p class="text-xs font-bold text-slate-500 uppercase mb-2">Jump to Component:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${UNO_PINS.map(p => `
+                      <button onclick="selectPin(${p.id})"
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                          p.id === state.selectedPin
+                            ? 'bg-teal-700 text-white'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }">
+                        #${p.id} ${p.name.split(' ')[0]}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAB 2: Interactive Arduino Blink & Button Circuit Simulator -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">2. Interactive Breadboard LED & Sketch Simulator</h3>
+              <p class="text-xs text-slate-500">Test Project 1 (Blink delay speed) and Project 2 (Momentary Pushbutton Switch) right in your browser.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Visual LED & Switch Box -->
+              <div class="p-6 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center space-y-5 border border-slate-800">
+                <div class="text-center space-y-2">
+                  <div id="sim-led-bulb" class="w-12 h-12 rounded-full mx-auto transition-all duration-150 ${state.ledSimulatedOn ? 'led-on' : 'led-off'}"></div>
+                  <p class="text-xs font-mono text-slate-300">Digital Pin 13 LED (w/ 220Ω Resistor)</p>
+                </div>
+
+                <div class="w-full h-px bg-slate-800"></div>
+
+                <!-- Pushbutton control -->
+                <div class="flex flex-col items-center gap-2">
+                  <button
+                    onmousedown="pressSimButton(true)"
+                    onmouseup="pressSimButton(false)"
+                    onmouseleave="if(state.buttonPressed) pressSimButton(false)"
+                    ontouchstart="pressSimButton(true)"
+                    ontouchend="pressSimButton(false)"
+                    class="px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition select-none shadow-md ${
+                      state.buttonPressed
+                        ? 'bg-emerald-500 text-slate-950 scale-95'
+                        : 'bg-slate-700 hover:bg-slate-600 text-white'
+                    }">
+                    ${state.buttonPressed ? '🔘 Switch Pressed (HIGH)' : 'Hold Pushbutton Switch (Pin 2)'}
+                  </button>
+                  <p class="text-[11px] text-slate-400">Completes circuit when pushed; breaks circuit when released.</p>
+                </div>
+              </div>
+
+              <!-- Sketch Controls -->
+              <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <h4 class="text-sm font-bold text-slate-900">Project 1: Blink Sketch Simulator</h4>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="toggleBlinkDemo()" class="px-4 py-2 rounded-xl text-xs font-bold text-white transition ${state.isBlinkingDemo ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}">
+                      ${state.isBlinkingDemo ? '⏹ Stop Blink Loop' : '▶ Run void loop() Blink'}
+                    </button>
+                    <button onclick="setBlinkSpeed(1000)" class="px-3 py-2 rounded-xl text-xs font-semibold border ${state.blinkSpeedMs === 1000 ? 'bg-indigo-50 border-indigo-400 text-indigo-800' : 'bg-white border-slate-200 text-slate-700'}">
+                      delay(1000) — 1 sec
+                    </button>
+                    <button onclick="setBlinkSpeed(200)" class="px-3 py-2 rounded-xl text-xs font-semibold border ${state.blinkSpeedMs === 200 ? 'bg-indigo-50 border-indigo-400 text-indigo-800' : 'bg-white border-slate-200 text-slate-700'}">
+                      delay(200) — Fast!
+                    </button>
+                  </div>
+                </div>
+
+                <pre class="code-font text-xs bg-slate-950 text-emerald-300 p-4 rounded-xl border border-slate-800 overflow-x-auto">void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(${state.blinkSpeedMs}); // ${state.blinkSpeedMs} milliseconds
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(${state.blinkSpeedMs});
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAB 3: IoT Layer Tracer & Connectivity Advisor -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- IoT Layer Activity Tracer -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">3. Spot the IoT Layers (Lesson 1 Activity)</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="selectIoTScenario('smart_lock')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedIoTDevice === 'smart_lock' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">🔒 Smart Door Lock</button>
+                <button onclick="selectIoTScenario('smart_watch')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedIoTDevice === 'smart_watch' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">⌚ Smart Watch</button>
+                <button onclick="selectIoTScenario('farm_sensor')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedIoTDevice === 'farm_sensor' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">🌾 Farm Sensor</button>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                  <span class="font-bold text-slate-900">1. Sense & Connect Layer:</span>
+                  <p class="text-slate-700 mt-0.5">${dev.sense} <em>(${dev.connect})</em></p>
+                </div>
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                  <span class="font-bold text-sky-950">2. Platform Layer (Cloud):</span>
+                  <p class="text-sky-900 mt-0.5">${dev.platform}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-600 text-white">
+                  <span class="font-bold">3. End-User Layer (Application & Action):</span>
+                  <p class="text-blue-100 mt-0.5">${dev.app}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connectivity Pick-the-Best Advisor -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">4. Pick the Best Connection (Lesson 4 Activity)</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="selectNeed('precise_location')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedNeed === 'precise_location' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">🔑 Case A: Lost Key Tracker</button>
+                <button onclick="selectNeed('indoor_video')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedNeed === 'indoor_video' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">📹 Case B: Indoor Video Cam</button>
+                <button onclick="selectNeed('wide_outdoor')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedNeed === 'wide_outdoor' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">🚜 Case C: Wide Farm Sensor</button>
+                <button onclick="selectNeed('smart_bulb')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedNeed === 'smart_bulb' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">💡 Case D: Low-Power Bulb</button>
+                <button onclick="selectNeed('wearable')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.selectedNeed === 'wearable' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">⌚ Case E: Step Counter</button>
+              </div>
+              <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 space-y-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-bold">${advice.badge}</span>
+                <h4 class="text-lg font-extrabold text-violet-950">Recommended: ${advice.tech}</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">${advice.why}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. COMPREHENSIVE QUIZ BANK (28 QUESTIONS COVERING ALL TOPICS)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      // LESSON 1: What Is IoT? (7 questions)
+      {
+        id: 'q1',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'Internet Evolution (1.1)',
+        reviewTab: 'lesson1',
+        question: 'Which statement accurately describes the relationship between IoT and the traditional Internet?',
+        options: [
+          'IoT completely replaced the World Wide Web with a new wired military network.',
+          'IoT did not replace the Internet; it expanded what can be connected from people to physical objects.',
+          'IoT only works on local offline networks without gateways or platforms.',
+          'IoT was the very first stage of the Internet before web publishing existed.'
+        ],
+        answer: 1,
+        explanation: 'Lesson 1.1 emphasizes that IoT evolved through 4 stages (Wired Internet → Web Publishing → Wireless Mobility → Connected Things) and expanded—not replaced—the Internet.'
+      },
+      {
+        id: 'q2',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'Internet Evolution (1.1)',
+        reviewTab: 'lesson1',
+        question: 'What is the correct chronological order of the four stages of Internet evolution?',
+        options: [
+          'Web publishing → Wired Internet → Connected things → Wireless mobility',
+          'Wired Internet → Web publishing → Wireless mobility → Connected things',
+          'Wireless mobility → Wired Internet → Web publishing → Connected things',
+          'Wired Internet → Connected things → Web publishing → Wireless mobility'
+        ],
+        answer: 1,
+        explanation: 'Stage 1: Wired Internet (military/gov), Stage 2: Web publishing (WWW), Stage 3: Wireless mobility (Wi-Fi/cellular/smartphones), Stage 4: Connected things (sensors & devices).'
+      },
+      {
+        id: 'q3',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'IoT Definition & Flow (1.2)',
+        reviewTab: 'lesson1',
+        question: 'In the standard IoT communication flow, which component connects local smart objects to a local network or the Internet?',
+        options: [
+          'End-User Application',
+          'Gateway',
+          'Voltage Regulator',
+          'Breadboard Rail'
+        ],
+        answer: 1,
+        explanation: 'Smart objects (sensors/locks) connect to a Gateway, which links them to a local network or the Internet so data can reach the Platform.'
+      },
+      {
+        id: 'q4',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'Three Layers of IoT (1.3)',
+        reviewTab: 'lesson1',
+        question: 'According to Figure 1-1 ("The layers of the IoT"), where do Storage, Analytics, Processing, and Security take place?',
+        options: [
+          'Sense & Connect Layer',
+          'Platform Layer (Cloud)',
+          'End-User Layer',
+          'Physical Actuator Layer'
+        ],
+        answer: 1,
+        explanation: 'The middle Platform Layer (Cloud) handles storage, analytics, processing, and security between the Sense & Connect Layer and the End-User Layer.'
+      },
+      {
+        id: 'q5',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'Three Layers of IoT (1.3)',
+        reviewTab: 'lesson1',
+        question: 'Which components belong to the "Sense & Connect Layer" of IoT?',
+        options: [
+          'Mobile apps, tablets, and smart speakers',
+          'Cloud databases and billing dashboards',
+          'Edge compute, connectivity, sensors, and actuators',
+          'Only desktop web browsers'
+        ],
+        answer: 2,
+        explanation: 'The Sense & Connect Layer includes physical edge hardware: edge compute, connectivity radios, sensors, and actuators.'
+      },
+      {
+        id: 'q6',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'IoT Platform Qualities (1.4)',
+        reviewTab: 'lesson1',
+        question: 'Which IoT platform quality ensures that each individual device can be queried, monitored, and controlled remotely?',
+        options: [
+          'Uniquely identifiable',
+          'Proprietary lock-in',
+          'Manual configuration',
+          'Static wiring'
+        ],
+        answer: 0,
+        explanation: 'Being "Uniquely identifiable" means every single device has a distinct identity so the platform can query, monitor, and control it remotely.'
+      },
+      {
+        id: 'q7',
+        module: 'lesson1',
+        moduleName: 'Lesson 1: What Is IoT?',
+        topic: 'Why IoT Adoption Grows (1.6)',
+        reviewTab: 'lesson1',
+        question: 'What is the correct 4-step value cycle that explains why IoT adoption continues to grow?',
+        options: [
+          'Buy → Install → Ignore → Replace',
+          'Measure → Monitor → Decide → Act',
+          'Solder → Upload → Compile → Reset',
+          'Sense → Block → Encrypt → Delete'
+        ],
+        answer: 1,
+        explanation: 'IoT converts physical activity into data-driven decisions via Measure (sensors) → Monitor (remote tracking) → Decide (platform analytics) → Act (app sends instructions).'
+      },
+
+      // LESSON 2: Wireless Standards & Interoperability (6 questions)
+      {
+        id: 'q8',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'Wireless Ecosystem (3.1)',
+        reviewTab: 'lesson2',
+        question: 'Which wireless standard is designed specifically for Short Range (<10m/30ft) "Sense and Control" applications requiring low energy and long battery life?',
+        options: [
+          'Bluetooth Low Energy (BLE)',
+          '5G Cellular',
+          'WiGig',
+          'GSM'
+        ],
+        answer: 0,
+        explanation: 'Bluetooth Low Energy (BLE) operates in Short Range (<10m) and focuses on low-energy sense & control for wearables, step counters, and small sensors.'
+      },
+      {
+        id: 'q9',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'Wireless Ecosystem (3.1)',
+        reviewTab: 'lesson2',
+        question: 'In Figure 1-2, which group of protocols is categorized under Wide Area (Outdoor Km/Miles) Proprietary Solutions?',
+        options: [
+          'Bluetooth, Wi-Fi, and Thread',
+          'LoRa, Sigfox, Ingenu, and Weightless',
+          'ANT+ and Wi-Fi Direct',
+          'IEEE 802.11ax and EnOcean'
+        ],
+        answer: 1,
+        explanation: 'LoRa, Sigfox, Ingenu, and Weightless are Wide Area outdoor proprietary standards used in smart cities, agriculture, and logistics.'
+      },
+      {
+        id: 'q10',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'Wireless Ecosystem (3.1)',
+        reviewTab: 'lesson2',
+        question: 'Why is the existence of dozens of different IoT wireless standards considered a "main issue" in Lesson 3.1?',
+        options: [
+          'Because wireless signals cannot pass through air',
+          'Because while variety helps designers, a fragmented ecosystem confuses everyday consumers',
+          'Because Wi-Fi only works outdoors over kilometers',
+          'Because sensors never need batteries'
+        ],
+        answer: 1,
+        explanation: 'Different standards help engineers optimize range and battery life, but too many incompatible protocols create confusion for buyers.'
+      },
+      {
+        id: 'q11',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'Interoperability (3.2)',
+        reviewTab: 'lesson2',
+        question: 'What does "interoperability" mean in the context of IoT?',
+        options: [
+          'Products from different brands work together seamlessly now and in the future with minimal setup.',
+          'Every smart home device must be wired directly to a desktop computer.',
+          'Users must buy a separate proprietary hub for every single light bulb.',
+          'Devices stop working once a newer model is released.'
+        ],
+        answer: 0,
+        explanation: 'Interoperability means smart products can be added to a network and work together smoothly across brands without compatibility headaches.'
+      },
+      {
+        id: 'q12',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'CHIP Standard (3.3)',
+        reviewTab: 'lesson2',
+        question: 'How does CHIP (Connected Home over IP) simplify connected homes?',
+        options: [
+          'By banning Wi-Fi and Bluetooth from smart homes',
+          'By creating a common communication layer that brings Wi-Fi, Zigbee, Bluetooth, and BLE closer together with less vendor lock-in',
+          'By requiring every smart bulb to have a 5G SIM card',
+          'By increasing the number of hubs needed in a house'
+        ],
+        answer: 1,
+        explanation: 'CHIP promotes convergence via a common communication layer so devices understand each other, reducing fragmentation and vendor lock-in.'
+      },
+      {
+        id: 'q13',
+        module: 'lesson2',
+        moduleName: 'Lesson 2: Wireless Standards & CHIP',
+        topic: 'Local Area Standards (3.1)',
+        reviewTab: 'lesson2',
+        question: 'Which standards operate in the Local Area (<100m/300ft) for low-power indoor Sense and Control networks?',
+        options: [
+          'Zigbee, Thread, and CHIP',
+          'LTE and GSM',
+          'ANT+ only',
+          'Satellite GPS only'
+        ],
+        answer: 0,
+        explanation: 'Zigbee, Thread, CHIP, and .11ah HaLow provide low-power Sense & Control in local indoor areas (<100m).'
+      },
+
+      // LESSON 3: UWB, 5G & Wi-Fi 6/6E (6 questions)
+      {
+        id: 'q14',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Ultra-Wideband (4.1)',
+        reviewTab: 'lesson3',
+        question: 'How does Ultra-Wideband (UWB) achieve pinpoint micro-location accuracy?',
+        options: [
+          'By boosting transmit power to 1,000 watts',
+          'By measuring radio signal time-of-flight (ToF) to estimate distance accurately with very little power',
+          'By relying solely on cellular tower triangulation',
+          'By taking photos with a built-in camera'
+        ],
+        answer: 1,
+        explanation: 'UWB measures the exact time-of-flight (ToF) of radio pulses, enabling centimeter-level accuracy (like finding keys under a couch cushion) at very low power.'
+      },
+      {
+        id: 'q15',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Ultra-Wideband Use Cases (4.1)',
+        reviewTab: 'lesson3',
+        question: 'Which of the following is a key real-world application of UWB highlighted in Lesson 4.1?',
+        options: [
+          'Hands-free access for smart cars/buildings and precise asset finding',
+          'Streaming 4K movies across an ocean',
+          'Replacing power cables for refrigerators',
+          'Long-range farm irrigation across 50 kilometers'
+        ],
+        answer: 0,
+        explanation: 'UWB excels at precise asset finding (keys/tools), hands-free access (smart cars/doors), secure payments/authentication, and Industry 4.0 tracking.'
+      },
+      {
+        id: 'q16',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Wi-Fi 6/6E vs. 5G (4.2)',
+        reviewTab: 'lesson3',
+        question: 'How do Wi-Fi 6/6E and 5G complement each other in IoT deployments?',
+        options: [
+          'Wi-Fi 6/6E is for outdoor highways, while 5G only works inside living rooms.',
+          'Wi-Fi 6/6E handles dense indoor/local networks, while 5G extends wide-area and mobile outdoor coverage.',
+          'Both are identical and cannot exist in the same building.',
+          'Neither supports low-latency applications.'
+        ],
+        answer: 1,
+        explanation: 'Lesson 4.2 takeaway: Wi-Fi 6/6E handles local indoor density (with 6 GHz expansion & higher capacity), whereas 5G extends mobility and wider outdoor coverage.'
+      },
+      {
+        id: 'q17',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Wi-Fi 6/6E Features (4.2)',
+        reviewTab: 'lesson3',
+        question: 'What frequency band expansion is specifically highlighted as a major feature of Wi-Fi 6E?',
+        options: [
+          '900 MHz expansion',
+          '6 GHz band expansion',
+          '100 kHz AM band',
+          '2.4 MHz band'
+        ],
+        answer: 1,
+        explanation: 'Wi-Fi 6/6E introduces higher data rates, greater device capacity, lower latency, improved security, and 6 GHz spectrum expansion.'
+      },
+      {
+        id: 'q18',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Connectivity Selection (4.3)',
+        reviewTab: 'lesson3',
+        question: 'Scenario (Case B): You need to install an indoor smart security camera that streams live high-definition video inside a house. Which connectivity option is best?',
+        options: [
+          'LoRa',
+          'Wi-Fi / Wi-Fi 6/6E',
+          'ANT+',
+          'Sigfox'
+        ],
+        answer: 1,
+        explanation: 'Live video streaming inside a home requires high data rates and local network capacity, making Wi-Fi / Wi-Fi 6/6E the ideal choice.'
+      },
+      {
+        id: 'q19',
+        module: 'lesson3',
+        moduleName: 'Lesson 3: UWB, 5G & Wi-Fi 6/6E',
+        topic: 'Connectivity Selection (4.3)',
+        reviewTab: 'lesson3',
+        question: 'Scenario (Case C): A remote farm sensor needs to send small soil moisture readings across a wide outdoor area. Which technology fits best?',
+        options: [
+          'Bluetooth Low Energy (<10m)',
+          '5G / NB-IoT / LoRa',
+          'WiGig',
+          'USB cable'
+        ],
+        answer: 1,
+        explanation: 'Wide-area outdoor sensors sending small data packets over kilometers require 5G, NB-IoT, or LoRa.'
+      },
+
+      // LESSON 4: Arduino Fundamentals & Prototyping (9 questions)
+      {
+        id: 'q20',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino Basics & History',
+        reviewTab: 'lesson4',
+        question: 'Who introduced Arduino in 2005 in Italy, and what type of license is it released under?',
+        options: [
+          'Bill Gates; Proprietary Microsoft License',
+          'Massimo Banzi; Open-source Creative Commons license',
+          'Linus Torvalds; Closed Hardware Patent',
+          'Steve Wozniak; Commercial-only License'
+        ],
+        answer: 1,
+        explanation: 'Massimo Banzi introduced Arduino in Italy in 2005 under an open-source Creative Commons license so non-engineers could affordably build hardware projects.'
+      },
+      {
+        id: 'q21',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino Board Types',
+        reviewTab: 'lesson4',
+        question: 'Which Arduino board variation is circular and specially designed to be sewn into e-textiles and wearable projects?',
+        options: [
+          'Arduino Due',
+          'LilyPad Arduino',
+          'Arduino Mega 2560',
+          'Arduino Ethernet Shield'
+        ],
+        answer: 1,
+        explanation: 'The LilyPad Arduino (from SparkFun) has large conductive sewing tabs designed specifically for e-textiles and wearables.'
+      },
+      {
+        id: 'q22',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino Uno Pinout & Components',
+        reviewTab: 'lesson4',
+        question: 'On the Arduino Uno, what do the digital pins marked with a tilde (~) symbol (such as ~3, ~5, ~6, ~9, ~10, ~11) do?',
+        options: [
+          'They supply 120V AC household power.',
+          'They support PWM (Pulse Width Modulation) to simulate analog output.',
+          'They erase the ATmega microcontroller memory.',
+          'They only work as Ground (GND) pins.'
+        ],
+        answer: 1,
+        explanation: 'Pins marked with (~) are PWM pins capable of simulating analog output (useful for dimming LEDs or controlling motor speeds).'
+      },
+      {
+        id: 'q23',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino Uno Pinout & Components',
+        reviewTab: 'lesson4',
+        question: 'Which component on the Arduino Uno acts as the "brains" where your uploaded program is stored?',
+        options: [
+          'Voltage Regulator',
+          'ATmega Microcontroller',
+          'DC Barrel Jack',
+          'AREF Pin'
+        ],
+        answer: 1,
+        explanation: 'The ATmega Microcontroller (item #8 on the board diagram) is the brains of the Arduino where sketches are stored and executed.'
+      },
+      {
+        id: 'q24',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Solderless Breadboard',
+        reviewTab: 'lesson4',
+        question: 'How are the internal metal clips connected inside a standard solderless breadboard?',
+        options: [
+          'Outer (+ / -) power rails connect horizontally; inner terminal strip rows connect vertically.',
+          'All holes on the entire board are connected together in one giant loop.',
+          'Outer power rails connect vertically; inner rows connect horizontally.',
+          'Breadboards have built-in 9V batteries so they never need jumper wires.'
+        ],
+        answer: 0,
+        explanation: 'Outer power/GND rails run horizontally along the red/blue lines, while the inner terminal strips connect vertically—and require jumper wires from the Arduino for power.'
+      },
+      {
+        id: 'q25',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino IDE & Sketch Structure',
+        reviewTab: 'lesson4',
+        question: 'What is the difference between void setup() and void loop() in an Arduino sketch?',
+        options: [
+          'void setup() repeats forever, while void loop() runs only once.',
+          'void setup() runs once when the board powers on/resets, while void loop() repeats over and over until turned off.',
+          'Both functions run simultaneously on two separate CPUs.',
+          'void setup() is optional and never used in sketches.'
+        ],
+        answer: 1,
+        explanation: 'Every Arduino sketch has void setup() (runs once for initialization like pinMode) and void loop() (repeats continuously).'
+      },
+      {
+        id: 'q26',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Arduino IDE Buttons',
+        reviewTab: 'lesson4',
+        question: 'In the Arduino IDE, what does clicking the "Verify" button (the checkmark icon) do?',
+        options: [
+          'Immediately erases your code',
+          'Compiles your code and checks for spelling or syntax errors',
+          'Opens the Serial Plotter',
+          'Orders replacement parts online'
+        ],
+        answer: 1,
+        explanation: 'The Verify button (checkmark) compiles the sketch and checks for syntax/spelling errors before you click Upload (right arrow).'
+      },
+      {
+        id: 'q27',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'Blink Sketch Timing',
+        reviewTab: 'lesson4',
+        question: 'In Project 1 (Blink), if you change delay(1000) to delay(200), what happens to the LED?',
+        options: [
+          'It blinks 5 times faster (on for 0.2 seconds, off for 0.2 seconds).',
+          'It stays off permanently.',
+          'It blinks 5 times slower (on for 5 seconds).',
+          'It changes color from red to blue.'
+        ],
+        answer: 0,
+        explanation: 'Arduino measures time in milliseconds (1000 ms = 1 second). Lowering delay to 200 ms (0.2 seconds) makes the LED blink much faster.'
+      },
+      {
+        id: 'q28',
+        module: 'lesson4',
+        moduleName: 'Lesson 4: Arduino & Prototyping',
+        topic: 'LED Polarity & Troubleshooting',
+        reviewTab: 'lesson4',
+        question: 'When wiring a standard 5mm LED in an Arduino circuit, how must its two legs be connected?',
+        options: [
+          'SHORT leg to positive (+ / Pin 13) and LONG leg to negative (- / GND)',
+          'LONG leg to positive (+ / Pin 13) and SHORT leg to negative (- / GND)',
+          'Both legs into the exact same breadboard tie-point',
+          'LEDs have no polarity and work in either direction'
+        ],
+        answer: 1,
+        explanation: 'LEDs are polarized diodes: the LONG leg (anode) connects to positive (+), and the SHORT leg (cathode) connects to negative (- / GND) via a 220Ω resistor.'
+      }
+    ];
+
+    // Quiz Engine State
+    let quizState = {
+      mode: 'setup',      // 'setup' | 'active' | 'results'
+      filter: 'all',      // 'all' | 'lesson1' | 'lesson2' | 'lesson3' | 'lesson4' | 'missed'
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},    // { questionId: selectedOptionIndex }
+      submittedCurrent: false
+    };
+
+    function startQuiz(filterMode = 'all', customQuestions = null) {
+      let pool = customQuestions;
+      if (!pool) {
+        if (filterMode === 'all') {
+          pool = [...QUIZ_QUESTIONS];
+        } else {
+          pool = QUIZ_QUESTIONS.filter(q => q.module === filterMode);
+        }
+      }
+      // Shuffle questions lightly for fresh attempts
+      pool = [...pool].sort(() => Math.random() - 0.5);
+
+      quizState = {
+        mode: 'active',
+        filter: filterMode,
+        questions: pool,
+        currentIndex: 0,
+        userAnswers: {},
+        submittedCurrent: false
+      };
+      renderCurrentTab();
+    }
+
+    function selectQuizOption(optIndex) {
+      if (quizState.submittedCurrent) return;
+      const q = quizState.questions[quizState.currentIndex];
+      quizState.userAnswers[q.id] = optIndex;
+      quizState.submittedCurrent = true;
+      renderCurrentTab();
+    }
+
+    function nextQuizQuestion() {
+      if (quizState.currentIndex < quizState.questions.length - 1) {
+        quizState.currentIndex++;
+        const nextQ = quizState.questions[quizState.currentIndex];
+        quizState.submittedCurrent = quizState.userAnswers[nextQ.id] !== undefined;
+        renderCurrentTab();
+      } else {
+        quizState.mode = 'results';
+        saveQuizScores();
+        renderCurrentTab();
+      }
+    }
+
+    function prevQuizQuestion() {
+      if (quizState.currentIndex > 0) {
+        quizState.currentIndex--;
+        const prevQ = quizState.questions[quizState.currentIndex];
+        quizState.submittedCurrent = quizState.userAnswers[prevQ.id] !== undefined;
+        renderCurrentTab();
+      }
+    }
+
+    function saveQuizScores() {
+      // Group scores by module
+      const byMod = {};
+      quizState.questions.forEach(q => {
+        if (!byMod[q.module]) byMod[q.module] = { correct: 0, total: 0 };
+        byMod[q.module].total++;
+        if (quizState.userAnswers[q.id] === q.answer) {
+          byMod[q.module].correct++;
+        }
+      });
+      Object.keys(byMod).forEach(mod => {
+        state.quizHistory[mod] = Math.round((byMod[mod].correct / byMod[mod].total) * 100);
+      });
+      saveState();
+    }
+
+    function retryMissedQuestions() {
+      const missed = quizState.questions.filter(q => quizState.userAnswers[q.id] !== q.answer);
+      if (missed.length === 0) {
+        showToast('You got 100%! No missed questions to retry.');
+        return;
+      }
+      startQuiz('missed', missed);
+    }
+
+    function renderQuiz() {
+      // MODE 1: QUIZ SETUP & TOPIC DASHBOARD
+      if (quizState.mode === 'setup') {
+        const modules = [
+          { id: 'all', title: 'Full Comprehensive Exam (All 4 Lessons)', count: QUIZ_QUESTIONS.length, badge: '28 Questions • Recommended', color: 'indigo' },
+          { id: 'lesson1', title: 'Module 1: What Is the Internet of Things?', count: QUIZ_QUESTIONS.filter(q => q.module === 'lesson1').length, badge: 'Evolution, Layers & Platforms', color: 'blue' },
+          { id: 'lesson2', title: 'Module 2: Wireless Standards & Interoperability', count: QUIZ_QUESTIONS.filter(q => q.module === 'lesson2').length, badge: 'Protocols, Range & CHIP', color: 'sky' },
+          { id: 'lesson3', title: 'Module 3: Emerging Connectivity (UWB, 5G, Wi-Fi 6)', count: QUIZ_QUESTIONS.filter(q => q.module === 'lesson3').length, badge: 'Micro-Location & Selection', color: 'violet' },
+          { id: 'lesson4', title: 'Module 4: Arduino Fundamentals & Prototyping', count: QUIZ_QUESTIONS.filter(q => q.module === 'lesson4').length, badge: 'Uno Pins, IDE, Blink & Button', color: 'teal' }
+        ];
+
+        return `
+          <div class="space-y-6">
+            <div class="bg-gradient-to-r from-indigo-700 via-purple-700 to-teal-700 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+              <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase">Self-Assessment & Mastery Check</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Test Your Understanding of Every Topic</h2>
+              <p class="text-indigo-100 text-sm sm:text-base mt-1 max-w-2xl">
+                Choose a specific lesson quiz or take the Full Comprehensive Exam. Every question gives instant feedback with clear explanations and pinpoints any weak topics you should review.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${modules.map((m, idx) => {
+                const lastScore = state.quizHistory[m.id];
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-indigo-300 transition ${idx === 0 ? 'md:col-span-2 bg-indigo-50/30 border-indigo-200' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold mb-1.5">${m.badge}</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${m.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${m.count} Questions • Instant Answer Explanations</p>
+                      </div>
+                      ${lastScore !== undefined ? `
+                        <div class="text-right">
+                          <span class="text-[11px] font-semibold text-slate-400 block">Last Score</span>
+                          <span class="text-sm font-extrabold ${lastScore >= 80 ? 'text-emerald-600' : 'text-amber-600'}">${lastScore}%</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                    <button onclick="startQuiz('${m.id}')"
+                      class="w-full sm:w-auto self-start px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                      Start Quiz (${m.count} Qs) →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // MODE 2: ACTIVE QUIZ QUESTION
+      if (quizState.mode === 'active') {
+        const q = quizState.questions[quizState.currentIndex];
+        const total = quizState.questions.length;
+        const selected = quizState.userAnswers[q.id];
+        const isCorrect = selected === q.answer;
+        const progressPct = Math.round(((quizState.currentIndex + 1) / total) * 100);
+
+        return `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <!-- Top Quiz Progress Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-indigo-700">${q.moduleName} • <span class="text-slate-500 font-semibold">${q.topic}</span></span>
+                <span class="text-slate-700">Question ${quizState.currentIndex + 1} of ${total}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                ${q.question}
+              </h3>
+
+              <!-- Options -->
+              <div class="space-y-3">
+                ${q.options.map((opt, idx) => {
+                  let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+                  let badgeClass = 'bg-slate-100 text-slate-700';
+                  const letter = String.fromCharCode(65 + idx);
+
+                  if (quizState.submittedCurrent) {
+                    if (idx === q.answer) {
+                      btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+                      badgeClass = 'bg-emerald-600 text-white';
+                    } else if (idx === selected && idx !== q.answer) {
+                      btnClass = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+                      badgeClass = 'bg-rose-600 text-white';
+                    } else {
+                      btnClass = 'border-slate-200 bg-slate-50/60 text-slate-400';
+                    }
+                  }
+
+                  return `
+                    <button onclick="selectQuizOption(${idx})" ${quizState.submittedCurrent ? 'disabled' : ''}
+                      class="w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${btnClass}">
+                      <span class="w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">
+                        ${letter}
+                      </span>
+                      <span class="text-sm font-medium leading-relaxed">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Immediate Feedback & Explanation -->
+              ${quizState.submittedCurrent ? `
+                <div class="p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">${isCorrect ? '✓ Spot On! Great job.' : '✕ Not Quite — Let’s Review Why:'}</span>
+                    <button onclick="switchTab('${q.reviewTab}')" class="text-xs font-bold underline hover:opacity-80">
+                      Review Lesson →
+                    </button>
+                  </div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${q.explanation}</p>
+                </div>
+              ` : ''}
+
+              <!-- Navigation Footer -->
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="quizState.mode='setup'; renderCurrentTab();" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100">
+                  Exit Quiz
+                </button>
+                <div class="flex items-center gap-2">
+                  ${quizState.currentIndex > 0 ? `
+                    <button onclick="prevQuizQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                      ← Previous
+                    </button>
+                  ` : ''}
+                  <button onclick="nextQuizQuestion()" ${!quizState.submittedCurrent ? 'disabled' : ''}
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                      quizState.submittedCurrent
+                        ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    }">
+                    ${quizState.currentIndex === total - 1 ? 'See Mastery Results →' : 'Next Question →'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // MODE 3: QUIZ RESULTS & TOPIC MASTERY BREAKDOWN
+      const total = quizState.questions.length;
+      const correctCount = quizState.questions.filter(q => quizState.userAnswers[q.id] === q.answer).length;
+      const overallPct = Math.round((correctCount / total) * 100);
+      const missedCount = total - correctCount;
+
+      // Group performance by topic
+      const topicBreakdown = {};
+      quizState.questions.forEach(q => {
+        if (!topicBreakdown[q.topic]) {
+          topicBreakdown[q.topic] = {
+            topic: q.topic,
+            moduleName: q.moduleName,
+            reviewTab: q.reviewTab,
+            correct: 0,
+            total: 0
+          };
+        }
+        topicBreakdown[q.topic].total++;
+        if (quizState.userAnswers[q.id] === q.answer) {
+          topicBreakdown[q.topic].correct++;
+        }
+      });
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <!-- Overall Score Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-4">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${
+              overallPct >= 80 ? 'bg-emerald-100 text-emerald-800' : overallPct >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+            }">
+              ${overallPct >= 80 ? '🏆 Mastery Achieved!' : overallPct >= 60 ? '📚 Good Progress — Review Weak Topics' : '🛠️ Needs More Review'}
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+              You Scored ${correctCount} / ${total} (${overallPct}%)
+            </h2>
+            <p class="text-sm text-slate-600 max-w-xl mx-auto">
+              Check your Topic-by-Topic Mastery Breakdown below to see which concepts you have mastered and which topics you should revisit.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button onclick="quizState.mode='setup'; renderCurrentTab();" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50">
+                Choose Another Quiz
+              </button>
+              ${missedCount > 0 ? `
+                <button onclick="retryMissedQuestions()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+                  Retry ${missedCount} Missed Question${missedCount > 1 ? 's' : ''}
+                </button>
+              ` : ''}
+              <button onclick="startQuiz(quizState.filter)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+                Retake This Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- Topic-by-Topic Mastery Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-900">📊 Topic-by-Topic Mastery Breakdown</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${Object.values(topicBreakdown).map(item => {
+                const pct = Math.round((item.correct / item.total) * 100);
+                const mastered = pct === 100;
+                return `
+                  <div class="p-4 rounded-xl border ${mastered ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} flex items-center justify-between gap-3">
+                    <div>
+                      <span class="text-[11px] font-semibold text-slate-500 block">${item.moduleName}</span>
+                      <h4 class="font-bold text-slate-900 text-sm">${item.topic}</h4>
+                      <span class="text-xs font-bold ${mastered ? 'text-emerald-700' : 'text-amber-700'}">
+                        ${item.correct}/${item.total} Correct (${pct}%)
+                      </span>
+                    </div>
+                    <button onclick="switchTab('${item.reviewTab}')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${
+                        mastered
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          : 'bg-amber-600 text-white hover:bg-amber-700'
+                      }">
+                      ${mastered ? '✓ Mastered' : 'Review Topic →'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Full Question Review List -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-900">📝 Detailed Answer Key & Explanations</h3>
+            <div class="space-y-3">
+              ${quizState.questions.map((q, idx) => {
+                const userAns = quizState.userAnswers[q.id];
+                const right = userAns === q.answer;
+                return `
+                  <div class="p-4 rounded-xl border ${right ? 'border-slate-200 bg-slate-50/60' : 'border-rose-200 bg-rose-50/50'} space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold ${right ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${right ? '✓ Correct' : '✕ Incorrect'} • Q${idx + 1} (${q.topic})
+                      </span>
+                      <button onclick="switchTab('${q.reviewTab}')" class="text-indigo-600 font-bold hover:underline">Go to Lesson</button>
+                    </div>
+                    <p class="font-bold text-slate-900 text-sm">${q.question}</p>
+                    <p class="text-slate-700"><strong>Your answer:</strong> ${userAns !== undefined ? q.options[userAns] : 'Unanswered'}</p>
+                    ${!right ? `<p class="text-emerald-800"><strong>Correct answer:</strong> ${q.options[q.answer]}</p>` : ''}
+                    <p class="text-slate-600 pt-1">${q.explanation}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MAIN RENDER LOOP & INITIALIZATION
+    // =========================================================================
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      switch (state.activeTab) {
+        case 'lesson1':
+          container.innerHTML = renderLesson1();
+          break;
+        case 'lesson2':
+          container.innerHTML = renderLesson2();
+          break;
+        case 'lesson3':
+          container.innerHTML = renderLesson3();
+          break;
+        case 'lesson4':
+          container.innerHTML = renderLesson4();
+          break;
+        case 'labs':
+          container.innerHTML = renderLabs();
+          break;
+        case 'quiz':
+          container.innerHTML = renderQuiz();
+          break;
+        default:
+          container.innerHTML = renderLesson1();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateTabStyles();
+      renderCurrentTab();
+    });
+  </script>
+</body>
+</html>
